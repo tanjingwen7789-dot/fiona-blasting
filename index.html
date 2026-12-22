@@ -41,7 +41,7 @@ article img{width:100%;aspect-ratio:4/5;display:block;background:var(--line)}
 .wa{background:var(--wa);border-color:var(--wa);color:#fff}
 label.pk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;min-height:44px;cursor:pointer}
 label.pk input{width:22px;height:22px;accent-color:var(--wa)}
-.sv{display:none}.candl .sv{display:inline-flex}
+#andro{display:flex;margin:10px 0;font-weight:800;text-align:center;justify-content:center}#andro[hidden]{display:none}.sv{display:none}.candl .sv{display:inline-flex}
 article[hidden],section[hidden]{display:none}#none{text-align:center;padding:24px;font-weight:700}
 button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(min-width:900px){nav{position:sticky;top:0}}
@@ -50,7 +50,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visibl
 <header><div class="w"><h1>Blasting Fiona</h1>
 <p>Pilih kawasan, jenis rumah dan bajet. Setiap projek ada poster + teks siap untuk customer (124 projek). Setiap projek ada gaya poster sendiri (8 gaya), dan semua bertukar setiap minggu.</p>
 <div id="wk"></div>
-<ol><li>Satu projek: tekan <b>Simpan / kongsi poster</b> (iPhone: terus pilih WhatsApp), kemudian <b>Copy teks</b> dan paste sebagai caption.</li>
+<a id="andro" class="btn wa" hidden href="https://tanjingwen7789-dot.github.io/fiona-blasting/" target="_blank" rel="noopener">📲 Android: buka di Chrome untuk hantar gambar terus ke WhatsApp</a>
+<ol><li>Satu projek: tekan <b>📤 Kongsi poster ke WhatsApp</b>, pilih WhatsApp, kemudian paste teks sebagai caption (teks dah auto copy).</li>
 <li>Banyak projek sekali: tapis dulu, tick yang nak, tekan <b>Copy senarai</b> (tak tick = semua yang tertunjuk).</li></ol></div></header>
 <nav><div class="w"><input id="q" type="search" placeholder="Cari: Kemuning, Banting, 400K, berkembar…" aria-label="Cari projek" autocomplete="off">
 <div class="chips" id="fStyle"></div><div class="chips" id="fArea"></div><div class="chips" id="fHak"></div><div class="chips" id="fTen"></div><div class="chips" id="fKind"></div><div class="chips" id="fBudget"></div>
@@ -716,6 +717,7 @@ function restyle() {
 }
 // Outside Claude (normal website in Chrome) the phone's own share menu works: image + caption straight to WhatsApp.
 const WEB = !window.claude; if (WEB) document.body.classList.add('candl');
+if (!WEB && /Android/i.test(navigator.userAgent)) document.getElementById('andro').hidden = false;
 async function savePoster(it, btn) {
   const t = btn.textContent; btn.textContent = 'Sedang buat poster…'; const txt = styleText(it, sOf(it));
   try { await navigator.clipboard.writeText(txt); } catch {}
