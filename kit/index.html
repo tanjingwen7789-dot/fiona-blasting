@@ -179,7 +179,7 @@ const CANVA_THEME = {
   pi: {name: 'Pantai Biru', panel: 'rgba(255,255,255,.90)', dark: '#0b4f6c', acc: '#139ec2', sub: '#4d7486', gold: '#f2b84b', tf: 'Fredoka', tw: 700},
   tr: {name: 'Terakota Boho', panel: 'rgba(255,250,243,.93)', dark: '#8a3b1c', acc: '#c8643b', sub: '#8a6a55', gold: '#d9a066', tf: '"Playfair Display"', tw: 700},
 };
-const CANVA_BGS = ['sa', 'ks', 'mk', 'jj', 'bs', 'pi', 'tr'];
+const CANVA_BGS = ['sa', 'ks', 'mk', 'bs', 'pi', 'tr'];  // 'jj' (purple) dropped: looked too 'AI-made'
 const canvaBg = a => CANVA_BGS[(Math.max(0, AREA_ORDER.indexOf(a)) + WEEK) % CANVA_BGS.length];
 const canvaFlip = () => WEEK % 2 === 1;
 const styleOf = it => CANVA;
@@ -252,16 +252,30 @@ function cover(c, img, x, y, w, h, r = 0) {
   c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore();
 }
 // Whole photo (never cropped) inside a box; the empty space is filled with a soft blurred copy of the same photo.
+// Whole photo in a box. Wide photos may lose up to 5% on each side (the house stays whole); any band left above/below is
+// filled with the photo's own top (sky) / bottom (road) colour and blended in with a soft fade, instead of a blurred copy.
+function edgeColours(img) {
+  const t = document.createElement('canvas'); t.width = 24; t.height = 24; const tc = t.getContext('2d');
+  tc.drawImage(img, 0, 0, 24, 24); const d = tc.getImageData(0, 0, 24, 24).data;
+  const avg = (r0, r1) => { let R = 0, G = 0, B = 0, n = 0; for (let yy = r0; yy < r1; yy++) for (let xx = 0; xx < 24; xx++) { const i = (yy * 24 + xx) * 4; R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; } return [R / n, G / n, B / n].map(Math.round); };
+  return {top: avg(0, 2), bot: avg(22, 24)};
+}
 function whole(c, img, x, y, w, h, r = 0, va = 'center') {
-  const t = whole.t ||= document.createElement('canvas'); t.width = 48; t.height = Math.max(1, Math.round(48 * h / w));
-  const tc = t.getContext('2d'), k = Math.max(t.width / img.width, t.height / img.height);
-  tc.drawImage(img, (t.width - img.width * k) / 2, (t.height - img.height * k) / 2, img.width * k, img.height * k);
+  const ec = (whole.ec ||= new Map()).get(img) || whole.ec.set(img, edgeColours(img)).get(img);
+  const rgb = (v, a = 1) => `rgba(${v[0]},${v[1]},${v[2]},${a})`;
+  // allow trimming the sides a little so the photo fills more of the box
+  const ar = img.width / img.height, boxAr = w / h, cut = ar > boxAr ? Math.min(0.10, 1 - boxAr / ar) : 0;
+  const sx = img.width * cut / 2, sw = img.width - 2 * sx;
+  const s = Math.min(w / sw, h / img.height), iw = sw * s, ih = img.height * s;
+  const ix = x + (w - iw) / 2, iy = va === 'top' ? y : va === 'bottom' ? y + h - ih : y + (h - ih) / 2;
   c.save(); rr(c, x, y, w, h, r); c.clip(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  c.drawImage(t, x, y, w, h); c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x, y, w, h);
-  const s = Math.min(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
-  const iy = va === 'top' ? y : va === 'bottom' ? y + h - ih : y + (h - ih) / 2;
-  c.drawImage(img, x + (w - iw) / 2, iy, iw, ih); c.restore();
-  return {x: x + (w - iw) / 2, y: iy, w: iw, h: ih};
+  c.fillStyle = rgb(ec.top); c.fillRect(x, y, w, iy - y + ih / 2); c.fillStyle = rgb(ec.bot); c.fillRect(x, iy + ih / 2, w, y + h - iy - ih / 2);
+  c.drawImage(img, sx, 0, sw, img.height, ix, iy, iw, ih);
+  const f = Math.min(36, ih * 0.08);
+  if (iy > y + 1) { const g = c.createLinearGradient(0, iy, 0, iy + f); g.addColorStop(0, rgb(ec.top)); g.addColorStop(1, rgb(ec.top, 0)); c.fillStyle = g; c.fillRect(x, iy, w, f); }
+  if (iy + ih < y + h - 1) { const g = c.createLinearGradient(0, iy + ih - f, 0, iy + ih); g.addColorStop(0, rgb(ec.bot, 0)); g.addColorStop(1, rgb(ec.bot)); c.fillStyle = g; c.fillRect(x, iy + ih - f, w, f); }
+  c.restore();
+  return {x: ix, y: iy, w: iw, h: ih};
 }
 function font(c, f, s) { c.font = f.replace('#', s + 'px'); }
 function fit(c, t, f, size, maxW, min = 18) { let s = size; for (; s > min; s -= 2) { font(c, f, s); if (c.measureText(t).width <= maxW) break; } return s; }
@@ -612,8 +626,10 @@ const DRAW = [
     if (bg) c.drawImage(bg, 0, 0, PW, PH); else { c.fillStyle = '#f4efe6'; c.fillRect(0, 0, PW, PH); }
     const hd = 'RUMAH BARU · ' + AREA_CHIP[it.area].toUpperCase();
     c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 14; pill(c, hd, PW / 2, 42, `800 ${fit(c, hd, '800 # Montserrat', 26, 760)}px Montserrat`, T.acc, on, 30, 58, 'center'); c.restore();
-    c.save(); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 8; c.fillStyle = '#fff'; rr(c, 80, 124, 920, 572, 28); c.fill(); c.restore();
-    whole(c, ph, 94, 138, 892, 544, 18);
+    // white frame shaped to the photo (sides may lose up to 5% each), centred in the photo area: no filler bands
+    { const B = 892 / 544, r0 = ph.width / ph.height, arE = r0 > B ? Math.max(B, r0 * 0.9) : B, ih = Math.round(892 / arE), fy = 124 + Math.round((572 - ih - 28) / 2);
+      c.save(); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 8; c.fillStyle = '#fff'; rr(c, 80, fy, 920, ih + 28, 28); c.fill(); c.restore();
+      whole(c, ph, 94, fy + 14, 892, ih, 18); }
     c.save(); c.shadowColor = 'rgba(0,0,0,.15)'; c.shadowBlur = 20; c.fillStyle = T.panel; rr(c, 50, 724, 980, 500, 32); c.fill(); c.restore();
     c.save(); c.translate(PX, 708); c.rotate((flip ? 4 : -4) * Math.PI / 180); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 16;
     c.fillStyle = gold; rr(c, -170, -62, 340, 124, 22); c.fill(); c.shadowColor = 'transparent';
@@ -630,16 +646,15 @@ const DRAW = [
       text(c, p, L + 36, y, `600 ${fit(c, p, '600 # Montserrat', 25, TW - 40)}px Montserrat`, pt); y += 44; }
     if (nb) {
       const bx = L - 16, bw = TW + 20, by = 1070, bh = 148, n = nb.length, gap = 10, tw = (bw - gap * (n - 1)) / n;
-      text(c, '📍 BERDEKATAN', bx + 4, by - 10, '800 19px Montserrat', T.acc);
+      text(c, 'BERDEKATAN', bx + 4, by - 12, '800 18px Montserrat', T.acc); c.fillStyle = T.acc; c.fillRect(bx + 4, by - 6, 40, 2);
       nb.forEach(([ic, k, v, mn], i) => {
         const x = bx + i * (tw + gap), cx = x + tw / 2;
         c.fillStyle = T.pt ? 'rgba(255,255,255,.12)' : '#fff'; rr(c, x, by, tw, bh, 16); c.fill();
         c.strokeStyle = T.acc; c.lineWidth = 2; rr(c, x, by, tw, bh, 16); c.stroke();
-        c.beginPath(); c.arc(cx, by + 24, 22, 0, 7); c.fillStyle = T.acc; c.fill();
-        text(c, ic, cx, by + 32, '22px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif', '#000', 'center');
-        text(c, k.toUpperCase(), cx, by + 64, `800 ${fit(c, k.toUpperCase(), '800 # Montserrat', 14, tw - 12, 10)}px Montserrat`, T.acc, 'center');
-        const W = wrap(c, v, '600 # Montserrat', 16, tw - 14, 2);
-        W.lines.forEach((l, j) => text(c, l, cx, by + 85 + j * (W.s + 3), `600 ${W.s}px Montserrat`, pt, 'center'));
+        text(c, k.toUpperCase(), cx, by + 30, `800 ${fit(c, k.toUpperCase(), '800 # Montserrat', 15, tw - 12, 10)}px Montserrat`, T.acc, 'center');
+        c.fillStyle = T.acc; c.fillRect(cx - 14, by + 40, 28, 2);
+        const W = wrap(c, v, '600 # Montserrat', 18, tw - 14, 2);
+        W.lines.forEach((l, j) => text(c, l, cx, by + 68 + j * (W.s + 4), `600 ${W.s}px Montserrat`, pt, 'center'));
         if (mn) pill(c, `± ${mn} min`, cx, by + bh - 34, '800 17px Montserrat', T.acc, on, 12, 26, 'center');
       });
     }
