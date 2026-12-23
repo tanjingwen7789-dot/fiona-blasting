@@ -878,7 +878,7 @@ const list = document.getElementById('list');
 const PK = 'fiona-blast-pick'; let pick = {}; try { pick = JSON.parse(localStorage.getItem(PK) || '{}'); } catch {}
 const wa = s => 'https://wa.me/?text=' + encodeURIComponent(s);
 list.innerHTML = grouped(D, it => `<article data-id="${it.id}" class="${pick[it.id] ? 'pick' : ''}"><img alt="Poster ${esc(it.title)}" data-poster="${it.id}">
-  <div class="b"><div class="n">${esc(it.title)}</div><div class="t">${esc(it.typ)} · ${esc(AREAS[it.area])}</div>
+  <div class="b"><div class="n">${esc(it.title)}</div><div class="t">${esc(it.typ)} · ${esc(facts(it).loc)}</div>
   <div class="p">${it.p ? (it.min && /\//.test(it.p) ? 'Dari ' : '') + esc(it.p.split(' / ')[0]) : 'Harga: tanya ' + AGENT.name}</div>
   <details><summary>Lihat teks</summary><pre data-text="${it.id}"></pre></details>
   <label class="pk"><input type="checkbox" data-pick="${it.id}" ${pick[it.id] ? 'checked' : ''}> Masuk senarai</label>
@@ -888,7 +888,7 @@ let F, shown = [];
 function listMsg() {
   const ticked = shown.filter(it => pick[it.id]); const its = ticked.length ? ticked : shown;
   const head = `🏡 *${F.kind ? KINDS[F.kind] : 'Rumah baru'}${F.area ? ' di ' + AREAS[F.area] : ''}${F.budget ? ' · ' + BUDGETS[F.budget][0] : ''}*`;
-  const lines = its.map((it, i) => `${i + 1}. *${it.title}* – ${it.typ}${F.area ? '' : ', ' + AREAS[it.area]} – ${it.p ? (/\//.test(it.p) ? 'dari ' : '') + it.p.split(' / ')[0] : 'harga tanya saya'}`);
+  const lines = its.map((it, i) => `${i + 1}. *${it.title}* – ${it.typ}${F.area && facts(it).loc === AREA_CHIP[it.area] ? '' : ', ' + facts(it).loc} – ${it.p ? (/\//.test(it.p) ? 'dari ' : '') + it.p.split(' / ')[0] : 'harga tanya saya'}`);
   return {n: its.length, ticked: ticked.length, text: [head, `Pilihan terkini dari ${AGENT.name} 👇`, '', ...lines, '', '(Harga tertakluk kepada terma & pakej semasa)', '',
     'Nak gambar & details mana-mana projek? Reply nombor je ya 😊', `📲 ${AGENT.name} ${AGENT.phone}`, 'wa.me/' + AGENT.phone].join('\n')};
 }
