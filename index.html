@@ -62,6 +62,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visibl
 <div id="list"></div><p id="none" hidden>Tiada projek yang sepadan. Tekan Reset.</p></div></main>
 <script>
 {
+const AGENT = {"name": "Fiona", "phone": "60105219003", "phone_display": "010-521 9003", "photo": "photos/fiona.png", "site": "https://tanjingwen7789-dot.github.io/fiona-blasting/"};
+document.title = 'Blasting ' + AGENT.name; document.querySelector('h1').textContent = 'Blasting ' + AGENT.name;
 // Shared by the catalog page and the blasting page (inlined by build_items.py).
 const AREAS = {sa: 'Shah Alam / Johan Setia', ks: 'Kemuning South / Bentara / Satria', mk: 'Klang / Meru / Kapar', jj: 'Jenjarom / Telok Panglima Garang', bs: 'Banting / Sepang', pi: 'Pulau Indah'};
 const AREA_CHIP = {sa: 'Shah Alam / Johan Setia', ks: 'Kemuning South', mk: 'Klang / Meru / Kapar', jj: 'Jenjarom / TPG', bs: 'Banting / Sepang', pi: 'Pulau Indah'};
@@ -129,7 +131,7 @@ async function saveImg(it, btn) {
   const t = btn.textContent;
   try {
     const blob = await (await fetch(it.c)).blob();
-    await DL.save({filename: `Fiona_${it.n}_${it.id}.jpg`, data: blob});
+    await DL.save({filename: `${AGENT.name.replace(/\W+/g, '_')}_${it.n}_${it.id}.jpg`, data: blob});
     btn.textContent = '✓ Siap';
   } catch (e) {
     btn.textContent = e?.code === 'declined' ? 'Dibatalkan' : e?.code === 'host_unavailable' ? 'Buka di browser untuk simpan' : e?.code === 'rate_limited' ? 'Tunggu sekejap…' : 'Tak dapat simpan';
@@ -163,7 +165,7 @@ const WEEK = isoWeek();
 const AREA_ORDER = ['sa', 'ks', 'mk', 'jj', 'bs', 'pi'];
 const areaStyle = a => AREA_STYLES[(Math.max(0, AREA_ORDER.indexOf(a)) + WEEK) % AREA_STYLES.length];
 // Canva backgrounds (made with Canva AI). 7 backgrounds rotate every Monday: each area gets a different one each week
-// (never two areas on the same one), and the layout flips (Fiona right / Fiona left) every other week.
+// (never two areas on the same one), and the layout flips (agent picture right / left) every other week.
 const CANVA_THEME = {
   sa: {name: 'Bunga Pastel', panel: 'rgba(255,250,246,.93)', dark: '#7a3049', acc: '#e0708c', sub: '#8a5a68', tf: '"Playfair Display"', tw: 700},
   ks: {name: 'Navy Emas', panel: 'rgba(12,26,58,.90)', dark: '#f2d49b', acc: '#d4a94f', sub: '#dfe6f5', pt: '#fff', bar: '#0f1b3a', on: '#0f1b3a', tf: '"Playfair Display"', tw: 700},
@@ -197,7 +199,7 @@ function near(it) {
   if (k === 'bs' && /Salak|Jenderam|Dengkil|(^| \| )Sepang/.test(txt)) k = 'sp';
   return NEAR[k] || null;
 }
-const PHONE = '60105219003';
+const PHONE = AGENT.phone, NAME = AGENT.name, NAMEU = AGENT.name.toUpperCase();
 const imgs = {};
 const loadImg = src => imgs[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const fontsReady = Promise.all(['900 40px Montserrat', '800 40px Montserrat', '700 40px Montserrat', '600 40px Montserrat', '400 40px Anton',
@@ -210,7 +212,7 @@ function facts(it) {
   const place = it.extra.find(e => !PERK.test(e) && !/^Kawasan/.test(e));
   const loc = place || AREA_CHIP[it.area];
   const perks = it.extra.filter(e => e !== place && !/^Kawasan/.test(e));
-  const price = it.p ? it.p.split(' / ')[0] : 'Tanya Fiona';
+  const price = it.p ? it.p.split(' / ')[0] : 'Tanya ' + NAME;
   const plabel = it.p ? (it.from ? 'Harga dari' : 'Harga') : 'Harga & pakej';
   const typ = it.typ.replace(/^Rumah /, '');
   const tag = it.tag.toLowerCase().replace(/\b[a-z]/g, s => s.toUpperCase()).replace(/\b(Mex|Lekas)\b/g, s => s.toUpperCase());
@@ -221,7 +223,7 @@ function facts(it) {
 
 // ---------- text in each style's tone ----------
 function styleText(it, s) {
-  const f = facts(it), P = f.price, end = ['', `📲 Fiona ${PHONE}`, 'wa.me/60105219003'];
+  const f = facts(it), P = f.price, end = ['', `📲 ${NAME} ${PHONE}`, 'wa.me/' + PHONE];
   const pr = it.p ? `${it.from ? 'dari ' : ''}*${P}*` : 'tanya saya ya';
   const t = [
     [`🏡 *${it.title}*`, `${f.typ} · ${f.tag}`, `📍 ${f.loc}`, ...f.points.slice(0, 3).filter(p => p !== f.tag).map(p => `• ${p}`),
@@ -232,7 +234,7 @@ function styleText(it, s) {
     ['✨ Rumah idaman untuk keluarga anda ✨', '', `*${it.title}*, ${f.loc}`, `${f.typ}${it.land ? ', tanah ' + it.land : ''}${it.build ? ', binaan ' + it.build : ''}.`,
       ...(f.room ? [f.room.charAt(0).toUpperCase() + f.room.slice(1) + '.'] : []), `${f.tag}.`, it.p ? `Harga ${it.from ? 'bermula ' : ''}${P}.` : 'Harga & pakej terkini, tanya saya.', '',
       'Jom buat lawatan tapak hujung minggu ni bersama saya 🌿'],
-    ['Hai! 👋 Fiona sini 😊', `Ada rumah best kat ${f.loc} ni tau...`, '', `🏡 *${it.title}* (${f.typ})`, `💰 ${it.p ? (it.from ? 'Dari ' : '') + P + ' je' : 'Harga? Tanya saya je'}`,
+    [`Hai! 👋 ${NAME} sini 😊`, `Ada rumah best kat ${f.loc} ni tau...`, '', `🏡 *${it.title}* (${f.typ})`, `💰 ${it.p ? (it.from ? 'Dari ' : '') + P + ' je' : 'Harga? Tanya saya je'}`,
       ...f.points.slice(0, 2).map(p => `📐 ${p}`), '', 'Nak saya share pelan lantai? Reply *NAK* ya 😄'],
   ][s % 4];
   return [...t, ...end].join('\n');
@@ -289,7 +291,7 @@ const DRAW = [
     whole(c, ph, 0, 0, PW, 640, 0, 'top');
     let g = c.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, PW, 200);
     pill(c, f.tag.toUpperCase(), 40, 36, '800 24px Montserrat', '#2f5d46', '#fff', 22, 56);
-    text(c, 'FIONA', 1040, 76, '800 30px Montserrat', '#fff', 'right');
+    text(c, NAMEU, 1040, 76, '800 30px Montserrat', '#fff', 'right');
     c.save(); c.shadowColor = 'rgba(0,0,0,.14)'; c.shadowBlur = 40; c.shadowOffsetY = 14; c.fillStyle = '#fff'; rr(c, 40, 620, 1000, 590, 34); c.fill(); c.restore();
     text(c, f.typ.toUpperCase(), 84, 678, '700 25px Montserrat', '#e88fa3');
     const N = wrap(c, it.title, '900 # Montserrat', 62, 912, 2); let y = 678 + N.s * 1.05;
@@ -308,7 +310,7 @@ const DRAW = [
     text(c, f.price, 964, 1150, `900 ${fit(c, f.price, '900 # Montserrat', 56, 560)}px Montserrat`, '#1f2a24', 'right');
     c.fillStyle = '#2f5d46'; c.fillRect(0, 1230, PW, 120);
     avatar(c, me, 112, 1250, 74, '#fff');
-    text(c, 'Fiona', 206, 1284, '700 26px Montserrat', '#d7e7dd'); text(c, PHONE, 206, 1330, '900 42px Montserrat', '#fff');
+    text(c, NAME, 206, 1284, '700 26px Montserrat', '#d7e7dd'); text(c, PHONE, 206, 1330, '900 42px Montserrat', '#fff');
     pill(c, 'WhatsApp sekarang', 1040, 1262, '800 25px Montserrat', '#f5d3d9', '#2f5d46', 24, 60, 'right');
   },
   // 1 Bold: black, red, yellow
@@ -322,7 +324,7 @@ const DRAW = [
     c.fillStyle = '#f6c400'; c.fillRect(-150 + 10, -88 + 10, 300, 176); c.fillStyle = '#e3262f'; c.fillRect(-150, -88, 300, 176);
     text(c, f.plabel.toUpperCase(), 0, -40, '800 22px Montserrat', '#fff', 'center');
     text(c, f.price, 0, 40, `400 ${fit(c, f.price, '400 # Anton', 84, 270)}px Anton`, '#fff', 'center');
-    text(c, it.p ? '*tertakluk T&C' : 'PM FIONA', 0, 74, '700 18px Montserrat', '#fff', 'center'); c.restore();
+    text(c, it.p ? '*tertakluk T&C' : 'PM ' + NAMEU, 0, 74, '700 18px Montserrat', '#fff', 'center'); c.restore();
     const N = wrap(c, it.title.toUpperCase(), '400 # Anton', 98, 640, 2);
     N.lines.forEach((l, i, a) => text(c, l, 40, 830 - (a.length - 1 - i) * N.s * 1.02, `400 ${N.s}px Anton`, i === a.length - 1 ? '#f6c400' : '#fff'));
     let x = 40; x += pill(c, f.typ.toUpperCase(), x, 856, '800 24px Montserrat', '#fff', '#111', 16, 50) + 12; pill(c, f.tag.toUpperCase(), x, 856, `800 ${fit(c, f.tag.toUpperCase(), '800 # Montserrat', 24, 1000 - x - 32)}px Montserrat`, '#e3262f', '#fff', 16, 50);
@@ -330,7 +332,7 @@ const DRAW = [
     for (const p of f.points.filter(p => p !== f.tag).slice(0, 4)) { c.fillStyle = '#e3262f'; c.fillRect(40, y - 30, 38, 38);
       text(c, '✔', 59, y - 2, '900 24px Montserrat', '#fff', 'center'); text(c, p, 96, y, `700 ${fit(c, p, '700 # Montserrat', 28, 650)}px Montserrat`, '#fff'); y += 58; }
     c.fillStyle = '#e3262f'; c.fillRect(0, 1200, PW, 150);
-    text(c, 'WHATSAPP FIONA SEKARANG', PW / 2, 1250, '800 28px Montserrat', '#fff', 'center');
+    text(c, `WHATSAPP ${NAMEU} SEKARANG`, PW / 2, 1250, '800 28px Montserrat', '#fff', 'center');
     text(c, PHONE, PW / 2, 1330, '400 76px Anton', '#fff', 'center');
   },
   // 2 Mewah: dark green, gold, serif
@@ -351,7 +353,7 @@ const DRAW = [
     text(c, f.price, PW / 2, 1140, `900 ${fit(c, f.price, '700 # "Playfair Display"', 76, 900)}px "Playfair Display"`, '#fff', 'center');
     c.fillStyle = gold; c.fillRect(70, 1190, 940, 1);
     avatar(c, me, 126, 1256, 48, gold);
-    text(c, 'Fiona', 194, 1268, 'italic 700 32px "Playfair Display"', '#efe6d2');
+    text(c, NAME, 194, 1268, 'italic 700 32px "Playfair Display"', '#efe6d2');
     text(c, PHONE, 1010, 1268, '600 30px Montserrat', gold, 'right');
   },
   // 3 Comel: pink, polaroid, starburst
@@ -367,7 +369,7 @@ const DRAW = [
     const pt = 44 + bh + 40, phH = 490;
     c.save(); c.translate(46 + 300, pt + 280); c.rotate(-2.5 * Math.PI / 180);
     c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 24; c.shadowOffsetY = 10; c.fillStyle = '#fff'; c.fillRect(-300, -280, 600, 560); c.shadowColor = 'transparent';
-    whole(c, ph, -286, -266, 572, phH); text(c, 'Fiona ♡', -278, 266, '600 26px Fredoka', '#5b6b62'); c.restore();
+    whole(c, ph, -286, -266, 572, phH); text(c, NAME + ' ♡', -278, 266, '600 26px Fredoka', '#5b6b62'); c.restore();
     c.save(); c.translate(870, pt + 170); c.rotate(-8 * Math.PI / 180); c.beginPath();
     for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14, r = i % 2 ? 118 : 148; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
     c.closePath(); c.fillStyle = '#f6c85f'; c.fill(); c.lineWidth = 5; c.strokeStyle = ink; c.stroke();
@@ -382,7 +384,7 @@ const DRAW = [
     const bt = 1222 - 500 - 118; c.fillStyle = '#fff'; rr(c, 690, bt, 350, 100, 26); c.fill(); c.lineWidth = 4; c.strokeStyle = ink; c.stroke();
     text(c, 'Jom tengok rumah ni!', 865, bt + 60, `600 ${fit(c, 'Jom tengok rumah ni!', '600 # Fredoka', 28, 320)}px Fredoka`, ink, 'center');
     c.fillStyle = '#2f5d46'; rr(c, 50, 1240, 980, 90, 45); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1300, '700 40px Fredoka', '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1300, '700 40px Fredoka', '#fff', 'center');
   },
   // 4 Majalah: full-bleed photo, magazine cover
   (c, it, ph, me) => {
@@ -391,7 +393,7 @@ const DRAW = [
     g = c.createLinearGradient(0, 750, 0, PH); g.addColorStop(0, 'rgba(0,0,0,.3)'); g.addColorStop(.45, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,.9)'); c.fillStyle = g; c.fillRect(0, 750, PW, PH - 750);
     text(c, 'RUMAH', 50, 118, '700 92px "Playfair Display"', '#fff');
     text(c, 'edisi ' + AREA_CHIP[it.area], 54, 162, `italic 700 ${fit(c, 'edisi ' + AREA_CHIP[it.area], 'italic 700 # "Playfair Display"', 34, 620)}px "Playfair Display"`, '#f2d49b');
-    text(c, 'FIONA', 1030, 70, '800 26px Montserrat', '#fff', 'right'); c.fillStyle = '#f2d49b'; c.fillRect(890, 84, 140, 3);
+    text(c, NAMEU, 1030, 70, '800 26px Montserrat', '#fff', 'right'); c.fillStyle = '#f2d49b'; c.fillRect(890, 84, 140, 3);
     const N = wrap(c, it.title, '700 # "Playfair Display"', 88, 980, 2);
     let y = 980 - (N.lines.length - 1) * N.s * 1.04 * 0.5;
     N.lines.forEach((l, i) => text(c, l, 50, y + i * N.s * 1.04, `700 ${N.s}px "Playfair Display"`, '#fff')); y += (N.lines.length - 1) * N.s * 1.04 + 52;
@@ -403,7 +405,7 @@ const DRAW = [
     text(c, f.plabel.toUpperCase(), 52, 1236, '700 22px Montserrat', '#f2d49b');
     text(c, f.price, 52, 1304, `700 ${fit(c, f.price, '700 # "Playfair Display"', 64, 560)}px "Playfair Display"`, '#fff');
     avatar(c, me, 990, 1262, 56, '#f2d49b');
-    text(c, 'Fiona', 916, 1246, 'italic 700 30px "Playfair Display"', '#fff', 'right');
+    text(c, NAME, 916, 1246, 'italic 700 30px "Playfair Display"', '#fff', 'right');
     text(c, PHONE, 916, 1290, '700 28px Montserrat', '#f2d49b', 'right');
   },
   // 5 Biru Split: whole photo on top, navy info panel, orange price
@@ -425,7 +427,7 @@ const DRAW = [
     text(c, f.price, 70, py + 116, `400 ${fit(c, f.price, '400 # Anton', 70, 540)}px Anton`, '#fff');
     standing(c, me, 700, 1215, 560);
     c.fillStyle = '#fff'; rr(c, 40, 1225, 1000, 90, 45); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1285, '900 36px Montserrat', navy, 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1285, '900 36px Montserrat', navy, 'center');
   },
   // 6 Oren Ceria: diagonal photo, orange block, big round price
   (c, it, ph, me) => {
@@ -447,7 +449,7 @@ const DRAW = [
       text(c, p, 104, yy, `700 ${fit(c, p, '700 # Montserrat', 26, 570)}px Montserrat`, ink); yy += 56; }
     standing(c, me, 760, 1230, 330);
     c.fillStyle = ink; c.fillRect(0, 1230, PW, 120);
-    text(c, `💬 WhatsApp Fiona  ${PHONE}`, PW / 2, 1306, '900 40px Montserrat', '#fff', 'center');
+    text(c, `💬 WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1306, '900 40px Montserrat', '#fff', 'center');
   },
   // 7 Tiket Teal: photo with rounded frame, info tiles, ticket-shaped price
   (c, it, ph, me) => {
@@ -475,7 +477,7 @@ const DRAW = [
     text(c, 'NAK', 650, ty + 66, '800 26px Montserrat', '#fff', 'center'); text(c, 'TENGOK?', 650, ty + 100, '800 26px Montserrat', '#fff', 'center');
     { const mh = Math.min(540, ty + th + 20 - tileTop + 30); standing(c, me, 905 - mh * me.width / me.height / 2, ty + th + 20, mh); }
     c.fillStyle = t; rr(c, 40, 1230, 1000, 90, 45); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1290, '700 40px Fredoka', '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1290, '700 40px Fredoka', '#fff', 'center');
   },
   // 8 Hijau Segar: mint, rounded photo card, tilted yellow price tag, outlined chips
   (c, it, ph, me) => {
@@ -496,7 +498,7 @@ const DRAW = [
       text(c, p, x + 165, yy + 42, `500 ${fit(c, p, '500 # Fredoka', 24, 296)}px Fredoka`, dg, 'center'); });
     standing(c, me, 790, 1236, 470);
     c.fillStyle = mg; rr(c, 40, 1246, 1000, 80, 40); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1300, '700 38px Fredoka', '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1300, '700 38px Fredoka', '#fff', 'center');
   },
   // 9 Navy Emas: navy, thin gold frame, gold-bordered photo, serif title, big gold price
   (c, it, ph, me) => {
@@ -516,7 +518,7 @@ const DRAW = [
       text(c, p, 104, y, `500 ${fit(c, p, '500 # Montserrat', 25, 640)}px Montserrat`, '#fff'); y += 42; }
     standing(c, me, 830, 1322, 430);
     c.fillStyle = G; rr(c, 64, 1226, 680, 70, 35); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, 404, 1272, '800 30px Montserrat', '#0f1b2d', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, 404, 1272, '800 30px Montserrat', '#0f1b2d', 'center');
   },
   // 10 Majalah Merah: white, photo on top, red stripe, heavy title, black price block
   (c, it, ph, me) => {
@@ -534,7 +536,7 @@ const DRAW = [
       text(c, p, 76, y, `600 ${fit(c, p, '600 # Montserrat', 26, 650)}px Montserrat`, K); y += 44; }
     standing(c, me, 790, 1236, 560);
     c.fillStyle = R; c.fillRect(0, 1236, PW, 114);
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1310, '900 44px Montserrat', '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1310, '900 44px Montserrat', '#fff', 'center');
   },
   // 11 Lavender: soft arch photo, sparkles, pink round price
   (c, it, ph, me) => {
@@ -555,7 +557,7 @@ const DRAW = [
       text(c, p, 110, yy, `500 ${fit(c, p, '500 # Fredoka', 26, 590)}px Fredoka`, '#2e2350'); yy += 48; }
     standing(c, me, 790, 1236, 450);
     c.fillStyle = pu; rr(c, 40, 1246, 1000, 80, 40); c.fill();
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1300, '700 38px Fredoka', '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1300, '700 38px Fredoka', '#fff', 'center');
   },
   // 12 Kertas Kraf: kraft paper, taped photo, serif title, price stamp
   (c, it, ph, me) => {
@@ -575,7 +577,7 @@ const DRAW = [
     text(c, f.price, 0, 42, `700 ${fit(c, f.price, '700 # "Playfair Display"', 56, 460)}px "Playfair Display"`, gr, 'center'); c.restore();
     standing(c, me, 790, 1240, 440);
     c.fillStyle = dk; c.fillRect(0, 1240, PW, 110);
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1310, '700 40px "Playfair Display"', '#f3e9d2', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1310, '700 40px "Playfair Display"', '#f3e9d2', 'center');
   },
   // 13 Kuning Pop: yellow, thick black outlines with offset shadows
   (c, it, ph, me) => {
@@ -596,7 +598,7 @@ const DRAW = [
       box(x, y, w, 54, cols[i % 2], 27); text(c, p, x + w / 2, y + 36, `700 ${s}px Montserrat`, i % 2 ? '#fff' : K, 'center'); x += w + 22; });
     standing(c, me, 790, 1226, 450);
     box(40, 1232, 990, 84, K, 42);
-    text(c, `WhatsApp Fiona  ${PHONE}`, 535, 1288, '900 38px Montserrat', '#ffe14d', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, 535, 1288, '900 38px Montserrat', '#ffe14d', 'center');
   },
   // 14 Canva Kawasan: Canva-made background (rotates weekly), whole photo in a white card, info panel, nearby schools/clinics,
   // Fiona standing (right, or left on flip weeks)
@@ -640,13 +642,35 @@ const DRAW = [
     standing(c, me, FX, 1236, 470);
     c.save(); c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 16; c.fillStyle = T.bar || T.acc; rr(c, 50, 1240, 980, 82, 41); c.fill(); c.restore();
     if (T.bar) { c.strokeStyle = T.acc; c.lineWidth = 3; rr(c, 50, 1240, 980, 82, 41); c.stroke(); }
-    text(c, `WhatsApp Fiona  ${PHONE}`, PW / 2, 1294, '900 38px Montserrat', T.bar ? T.dark : '#fff', 'center');
+    text(c, `WhatsApp ${NAME}  ${PHONE}`, PW / 2, 1294, '900 38px Montserrat', T.bar ? T.dark : '#fff', 'center');
   },
 ];
 
+// Agent picture: their own cut-out photo if AGENT.photo is set, otherwise a name badge (same shape) so every design still works.
+let _badge;
+function agentImg() {
+  if (AGENT.photo) return loadImg(AGENT.photo).catch(() => badge());
+  return Promise.resolve(badge());
+}
+function badge() {
+  if (_badge) return _badge;
+  const W = 420, H = 900, b = document.createElement('canvas'); b.width = W; b.height = H; const c = b.getContext('2d');
+  const ini = NAME.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '★';
+  c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
+  const g = c.createLinearGradient(0, 70, 0, 450); g.addColorStop(0, '#17a2a2'); g.addColorStop(1, '#0d6b73');
+  c.beginPath(); c.arc(W / 2, 260, 185, 0, 7); c.fillStyle = g; c.fill(); c.restore();
+  c.beginPath(); c.arc(W / 2, 260, 185, 0, 7); c.lineWidth = 12; c.strokeStyle = '#fff'; c.stroke();
+  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '900 150px Montserrat'; c.fillText(ini, W / 2, 312);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 14; c.fillStyle = '#fff'; rr(c, 20, 520, W - 40, 200, 34); c.fill(); c.restore();
+  let fs = 76; do { c.font = `900 ${fs}px Montserrat`; } while (c.measureText(NAME).width > W - 80 && --fs > 18);
+  c.fillStyle = '#0d6b73'; c.fillText(NAME, W / 2, 610);
+  c.fillStyle = '#25a35a'; c.font = '800 44px Montserrat'; c.fillText('WhatsApp', W / 2, 682);
+  return _badge = b;
+}
+
 // Draws one poster on canvas `cv` at `scale`.
 async function drawPoster(cv, it, s, scale = 1) {
-  await fontsReady; const [ph, me, bg] = await Promise.all([loadImg(it.ph), loadImg('photos/fiona.png'), s === CANVA ? loadImg('photos/bg_' + canvaBg(it.area) + '.jpg').catch(() => null) : null]);
+  await fontsReady; const [ph, me, bg] = await Promise.all([loadImg(it.ph), agentImg(), s === CANVA ? loadImg('photos/bg_' + canvaBg(it.area) + '.jpg').catch(() => null) : null]);
   cv.width = Math.round(PW * scale); cv.height = Math.round(PH * scale);
   const c = cv.getContext('2d'); c.setTransform(scale, 0, 0, scale, 0, 0); c.textBaseline = 'alphabetic';
   DRAW[s](c, it, ph, me, bg); return cv;
@@ -659,7 +683,7 @@ const PK = 'fiona-blast-pick'; let pick = {}; try { pick = JSON.parse(localStora
 const wa = s => 'https://wa.me/?text=' + encodeURIComponent(s);
 list.innerHTML = grouped(D, it => `<article data-id="${it.id}" class="${pick[it.id] ? 'pick' : ''}"><img alt="Poster ${esc(it.title)}" data-poster="${it.id}">
   <div class="b"><div class="n">${esc(it.title)}</div><div class="t">${esc(it.typ)} · ${esc(AREAS[it.area])}</div>
-  <div class="p">${it.p ? (it.min && /\//.test(it.p) ? 'Dari ' : '') + esc(it.p.split(' / ')[0]) : 'Harga: tanya Fiona'}</div>
+  <div class="p">${it.p ? (it.min && /\//.test(it.p) ? 'Dari ' : '') + esc(it.p.split(' / ')[0]) : 'Harga: tanya ' + AGENT.name}</div>
   <details><summary>Lihat teks</summary><pre data-text="${it.id}"></pre></details>
   <label class="pk"><input type="checkbox" data-pick="${it.id}" ${pick[it.id] ? 'checked' : ''}> Masuk senarai</label>
   <div class="row"><button class="sv" type="button" data-save="${it.id}">📤 Kongsi poster ke WhatsApp</button><button type="button" data-copy="${it.id}">Copy teks</button>
@@ -669,8 +693,8 @@ function listMsg() {
   const ticked = shown.filter(it => pick[it.id]); const its = ticked.length ? ticked : shown;
   const head = `🏡 *${F.kind ? KINDS[F.kind] : 'Rumah baru'}${F.area ? ' di ' + AREAS[F.area] : ''}${F.budget ? ' · ' + BUDGETS[F.budget][0] : ''}*`;
   const lines = its.map((it, i) => `${i + 1}. *${it.title}* – ${it.typ}${F.area ? '' : ', ' + AREAS[it.area]} – ${it.p ? (/\//.test(it.p) ? 'dari ' : '') + it.p.split(' / ')[0] : 'harga tanya saya'}`);
-  return {n: its.length, ticked: ticked.length, text: [head, 'Pilihan terkini dari Fiona 👇', '', ...lines, '', '(Harga tertakluk kepada terma & pakej semasa)', '',
-    'Nak gambar & details mana-mana projek? Reply nombor je ya 😊', '📲 Fiona 60105219003', 'wa.me/60105219003'].join('\n')};
+  return {n: its.length, ticked: ticked.length, text: [head, `Pilihan terkini dari ${AGENT.name} 👇`, '', ...lines, '', '(Harga tertakluk kepada terma & pakej semasa)', '',
+    'Nak gambar & details mana-mana projek? Reply nombor je ya 😊', `📲 ${AGENT.name} ${AGENT.phone}`, 'wa.me/' + AGENT.phone].join('\n')};
 }
 function refresh() {
   const m = listMsg();
@@ -717,12 +741,12 @@ function restyle() {
 }
 // Outside Claude (normal website in Chrome) the phone's own share menu works: image + caption straight to WhatsApp.
 const WEB = !window.claude; if (WEB) document.body.classList.add('candl');
-if (!WEB && /Android/i.test(navigator.userAgent)) document.getElementById('andro').hidden = false;
+if (!WEB && AGENT.site && /Android/i.test(navigator.userAgent)) document.getElementById('andro').hidden = false;
 async function savePoster(it, btn) {
   const t = btn.textContent; btn.textContent = 'Sedang buat poster…'; const txt = styleText(it, sOf(it));
   try { await navigator.clipboard.writeText(txt); } catch {}
   try { const st = sOf(it), cv = await drawPoster(document.createElement('canvas'), it, st, 1);
-    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)), name = `Fiona_${it.id}_${STYLES[st].k}.jpg`;
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)), name = `${AGENT.name.replace(/\W+/g, '_')}_${it.id}_${STYLES[st].k}.jpg`;
     if (WEB) {
       const file = new File([blob], name, {type: 'image/jpeg'});
       if (navigator.canShare?.({files: [file]})) { btn.textContent = 'Pilih WhatsApp…';
