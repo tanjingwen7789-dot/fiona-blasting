@@ -4,54 +4,57 @@
 <meta name="claude:search" content="A property agent's WhatsApp blasting tool: pick an area, house type and budget, then send each listing card image with a ready-made Malay message to customers, or copy one list message of all matching projects. Teal and white cards with large photos and price.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef5f3,#0b1715);--ink:light-dark(#10201d,#e9f3f0);--card:light-dark(#fff,#13231f);--line:light-dark(#cfe2dc,#24403a);--teal:#0f5c52;--acc:light-dark(#0f5c52,#5cd1bd);--wa:#1faa59}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#121212);--ink:light-dark(#1c1c1c,#f1ece3);--mute:light-dark(#6b665d,#a8a196);--card:light-dark(#fff,#1c1c1c);--line:light-dark(#e6dfd2,#2e2b26);--gold:#b8892f;--on:#1c1c1c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--teal);color:#fff;padding:26px 16px 22px}
-.w{max-width:1240px;margin:0 auto}
-h1{font:900 clamp(32px,6vw,48px)/1.05 Montserrat,sans-serif;margin:0 0 8px}
-header p{margin:0 0 6px;max-width:70ch;color:#d9efe9}
-header ol{margin:8px 0 0;padding-left:20px;color:#d9efe9;font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1200px;margin:0 auto}
+header{background:#1c1c1c;color:#f1ece3;padding:32px 16px 24px;border-bottom:1px solid var(--gold)}
+h1{font:700 36px/1.15 'Playfair Display',Georgia,serif;margin:0 0 8px;color:#fff}
+header p,header ol{margin:0 0 8px;max-width:68ch;color:#cfc8bb;font-size:15px}
+header ol{padding-left:20px;margin-top:8px}
+header b{color:#fff;font-weight:600}
 nav{z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .w{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}
-#q{flex:1 1 100%;font:500 16px Montserrat,sans-serif;padding:10px 16px;min-height:44px;border:2px solid var(--acc);border-radius:30px;background:var(--card);color:var(--ink)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 100%}.chips .lbl{font-weight:800;font-size:13px;width:60px}
-button,.btn{font:800 14px Montserrat,sans-serif;border-radius:30px;min-height:44px;padding:8px 14px;cursor:pointer;border:2px solid var(--acc);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.chips button{min-height:38px;padding:5px 12px;font-size:13px}
-button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0b1715)}
-#count{font-weight:900}
-.send{background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:14px 16px;margin:18px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.send strong{flex:1 1 220px}.send .pri{background:var(--teal);color:#fff;border-color:var(--teal)}
-.send details{flex:1 1 100%}
-pre{white-space:pre-wrap;font:14px/1.5 Montserrat,sans-serif;margin:8px 0 0;background:var(--bg);border-radius:12px;padding:10px;max-height:260px;overflow:auto}
-main .w{padding:4px 16px 48px}
-section h2{font:900 clamp(22px,4vw,30px)/1.1 Montserrat,sans-serif;margin:28px 0 12px;color:var(--acc)}
-section h2 .gy{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff;font:700 13px Montserrat,sans-serif;vertical-align:middle}
-section h2 .gy:empty{display:none}
-section h2 small{font:700 15px Montserrat,sans-serif;color:var(--ink)}
+nav .w{display:flex;gap:8px;padding:16px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 100%;order:-1;font:400 15px Montserrat,sans-serif;padding:8px 16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:8px;align-items:center;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips>*{flex:none}.chips::-webkit-scrollbar{display:none}
+.chips .lbl{font:600 13px Montserrat,sans-serif;color:var(--mute);width:80px}
+button,.btn{font:600 15px Montserrat,sans-serif;border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+nav button,.chips button{min-height:36px;padding:4px 12px;font-size:13px}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.pri,.wa,.sv,.ok{background:var(--gold);border-color:var(--gold);color:var(--on)}
+#count{font-weight:600;font-size:13px;color:var(--mute)}
+main .w{padding:24px 16px 48px}
+section h2{font:700 24px/1.2 'Playfair Display',Georgia,serif;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+section:first-child h2{margin-top:8px}
+section h2 small{font:500 13px Montserrat,sans-serif;color:var(--mute);margin-left:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-article{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-article.pick{outline:4px solid var(--wa)}
-article img{width:100%;aspect-ratio:4/5;display:block;background:var(--line)}
-#wk{font-weight:700;color:#fff;background:rgba(255,255,255,.14);display:inline-block;padding:6px 14px;border-radius:20px;margin-top:6px}
-.b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.n{font-weight:900;font-size:18px;line-height:1.2}.t{font-size:14px}.p{font-weight:900;font-size:20px;color:var(--acc)}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+article img{width:100%;display:block;background:var(--line)}
+.b{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.n{font-weight:600;font-size:18px;line-height:1.3}.t{font-size:13px;color:var(--mute)}.p{font-weight:700;font-size:22px;line-height:1.2;color:var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.row>*{flex:1 1 40%}
-.wa{background:var(--wa);border-color:var(--wa);color:#fff}
-label.pk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;min-height:44px;cursor:pointer}
-label.pk input{width:22px;height:22px;accent-color:var(--wa)}
-#andro{display:flex;margin:10px 0;font-weight:800;text-align:center;justify-content:center}#andro[hidden]{display:none}.sv{display:none}.candl .sv{display:inline-flex}
-article[hidden],section[hidden]{display:none}#none{text-align:center;padding:24px;font-weight:700}
-button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media(min-width:900px){nav{position:sticky;top:0}}
-.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.chips>*{flex:none}.chips::-webkit-scrollbar{display:none}
+pre{white-space:pre-wrap;font:13px/1.6 Montserrat,sans-serif;margin:8px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-height:240px;overflow:auto}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
+article[hidden],section[hidden]{display:none}#none{text-align:center;padding:24px;font-weight:600}
+button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(min-width:900px){nav{position:sticky;top:0}h1{font-size:40px}}
+#wk{display:inline-block;margin-top:8px;padding:4px 12px;border:1px solid #4a453c;border-radius:8px;font-size:13px;color:#cfc8bb}
+.send{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.send strong{flex:1 1 220px;font-weight:600}.send details{flex:1 1 100%}
+section h2 .gy{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font:600 12px Montserrat,sans-serif;vertical-align:middle}
+section h2 .gy:empty{display:none}
+article.pick{outline:2px solid var(--gold);outline-offset:-2px}
+article img{aspect-ratio:4/5}
+label.pk{display:flex;gap:8px;align-items:center;font-weight:500;font-size:13px;min-height:44px;cursor:pointer}
+label.pk input{width:20px;height:20px;accent-color:var(--gold)}
+#andro{display:flex;margin:16px 0 8px;max-width:520px}#andro[hidden]{display:none}.sv{display:none}.candl .sv{display:inline-flex}
 </style></head><body>
 <header><div class="w"><h1>Blasting Fiona</h1>
 <p>Pilih kawasan, jenis rumah dan bajet. Setiap projek ada poster + teks siap untuk customer (124 projek). Setiap projek ada gaya poster sendiri (8 gaya), dan semua bertukar setiap minggu.</p>
 <div id="wk"></div>
-<a id="andro" class="btn wa" hidden href="https://tanjingwen7789-dot.github.io/fiona-blasting/" target="_blank" rel="noopener">📲 Android: buka di Chrome untuk hantar gambar terus ke WhatsApp</a>
-<ol><li>Satu projek: tekan <b>📤 Kongsi poster ke WhatsApp</b>, pilih WhatsApp, kemudian paste teks sebagai caption (teks dah auto copy).</li>
+<a id="andro" class="btn wa" hidden href="https://tanjingwen7789-dot.github.io/fiona-blasting/" target="_blank" rel="noopener">Android: buka di Chrome untuk hantar gambar terus ke WhatsApp</a>
+<ol><li>Satu projek: tekan <b>Kongsi poster ke WhatsApp</b>, pilih WhatsApp, kemudian paste teks sebagai caption (teks dah auto copy).</li>
 <li>Banyak projek sekali: tapis dulu, tick yang nak, tekan <b>Copy senarai</b> (tak tick = semua yang tertunjuk).</li></ol></div></header>
 <nav><div class="w"><input id="q" type="search" placeholder="Cari: Kemuning, Banting, 400K, berkembar…" aria-label="Cari projek" autocomplete="off">
 <div class="chips" id="fStyle"></div><div class="chips" id="fArea"></div><div class="chips" id="fHak"></div><div class="chips" id="fTen"></div><div class="chips" id="fKind"></div><div class="chips" id="fBudget"></div>
@@ -132,7 +135,7 @@ async function saveImg(it, btn) {
   try {
     const blob = await (await fetch(it.c)).blob();
     await DL.save({filename: `${AGENT.name.replace(/\W+/g, '_')}_${it.n}_${it.id}.jpg`, data: blob});
-    btn.textContent = '✓ Siap';
+    btn.textContent = 'Siap';
   } catch (e) {
     btn.textContent = e?.code === 'declined' ? 'Dibatalkan' : e?.code === 'host_unavailable' ? 'Buka di browser untuk simpan' : e?.code === 'rate_limited' ? 'Tunggu sekejap…' : 'Tak dapat simpan';
   }
@@ -140,7 +143,7 @@ async function saveImg(it, btn) {
 }
 async function copyText(s, btn) {
   const t = btn.textContent;
-  try { await navigator.clipboard.writeText(s); btn.textContent = 'Dah copy ✓'; } catch { btn.textContent = 'Tekan lama teks untuk copy'; }
+  try { await navigator.clipboard.writeText(s); btn.textContent = 'Dah copy'; } catch { btn.textContent = 'Tekan lama teks untuk copy'; }
   setTimeout(() => btn.textContent = t, 2000);
 }
 
@@ -686,7 +689,7 @@ list.innerHTML = grouped(D, it => `<article data-id="${it.id}" class="${pick[it.
   <div class="p">${it.p ? (it.min && /\//.test(it.p) ? 'Dari ' : '') + esc(it.p.split(' / ')[0]) : 'Harga: tanya ' + AGENT.name}</div>
   <details><summary>Lihat teks</summary><pre data-text="${it.id}"></pre></details>
   <label class="pk"><input type="checkbox" data-pick="${it.id}" ${pick[it.id] ? 'checked' : ''}> Masuk senarai</label>
-  <div class="row"><button class="sv" type="button" data-save="${it.id}">📤 Kongsi poster ke WhatsApp</button><button type="button" data-copy="${it.id}">Copy teks</button>
+  <div class="row"><button class="sv" type="button" data-save="${it.id}">Kongsi poster ke WhatsApp</button><button type="button" data-copy="${it.id}">Copy teks</button>
   <a class="btn wa" data-wa="${it.id}" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp teks</a></div></div></article>`);
 let F, shown = [];
 function listMsg() {
@@ -750,10 +753,10 @@ async function savePoster(it, btn) {
     if (WEB) {
       const file = new File([blob], name, {type: 'image/jpeg'});
       if (navigator.canShare?.({files: [file]})) { btn.textContent = 'Pilih WhatsApp…';
-        try { await navigator.share({files: [file], text: txt}); btn.textContent = '✓ Dihantar'; }
+        try { await navigator.share({files: [file], text: txt}); btn.textContent = 'Dihantar'; }
         catch (e) { if (e.name === 'AbortError') btn.textContent = 'Dibatalkan'; else { btn.dataset.ready = '1'; btn.textContent = 'Tekan sekali lagi untuk kongsi'; READY.set(it.id, file); } } }
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); btn.textContent = '✓ Disimpan · teks dah copy'; }
-    } else { await DL.save({filename: name, data: blob}); btn.textContent = '✓ Teks dah copy, paste jadi caption'; }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); btn.textContent = 'Disimpan · teks dah copy'; }
+    } else { await DL.save({filename: name, data: blob}); btn.textContent = 'Teks dah copy, paste jadi caption'; }
   } catch (e) { btn.textContent = e?.code === 'declined' ? 'Dibatalkan' : e?.code === 'host_unavailable' ? 'Buka di browser untuk simpan' : e?.code === 'rate_limited' ? 'Tunggu sekejap…' : 'Tak dapat simpan'; }
   setTimeout(() => btn.textContent = t, 4000);
 }
@@ -761,7 +764,7 @@ async function savePoster(it, btn) {
 const READY = new Map();
 list.addEventListener('click', async e => { const s = e.target.closest('[data-save]'); if (!s || !READY.has(s.dataset.save)) return;
   e.stopImmediatePropagation(); const it = byId[s.dataset.save], f = READY.get(it.id); READY.delete(it.id);
-  try { await navigator.share({files: [f], text: styleText(it, sOf(it))}); s.textContent = '✓ Dihantar'; } catch { s.textContent = 'Dibatalkan'; } }, true);
+  try { await navigator.share({files: [f], text: styleText(it, sOf(it))}); s.textContent = 'Dihantar'; } catch { s.textContent = 'Dibatalkan'; } }, true);
 window.fionaPoster = (id, s) => drawPoster(document.createElement('canvas'), byId[id], s, 0.5).then(c => c.toDataURL('image/jpeg', .85));
 styleChips(); restyle();
 }
