@@ -2,7 +2,7 @@
 <html lang="ms"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NAMA ANDA blasting</title>
 <meta name="claude:search" content="A property agent's WhatsApp blasting tool: pick an area, house type and budget, then send each listing card image with a ready-made Malay message to customers, or copy one list message of all matching projects. Teal and white cards with large photos and price.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Fredoka:wght@500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#121212);--ink:light-dark(#1c1c1c,#f1ece3);--mute:light-dark(#6b665d,#a8a196);--card:light-dark(#fff,#1c1c1c);--line:light-dark(#e6dfd2,#2e2b26);--gold:#b8892f;--on:#1c1c1c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -182,7 +182,7 @@ const CANVA_THEME = {
 const CANVA_BGS = ['sa', 'ks', 'mk', 'bs', 'pi', 'tr'];  // 'jj' (purple) dropped: looked too 'AI-made'
 const canvaBg = a => CANVA_BGS[(Math.max(0, AREA_ORDER.indexOf(a)) + WEEK) % CANVA_BGS.length];
 const canvaFlip = () => WEEK % 2 === 1;
-const styleOf = it => CANVA;
+const styleOf = it => weeklyStyle(it);  // default: this week's direction, its 3 layouts spread over the listings
 const styleName = (a, s) => s === CANVA ? 'Canva · ' + CANVA_THEME[canvaBg(a)].name : STYLES[s].name;
 // Schools and clinics around each area (general list for the area, not distances; from MOH / school listings).
 const NEAR = {
@@ -207,7 +207,7 @@ const PHONE = AGENT.phone, NAME = AGENT.name, NAMEU = AGENT.name.toUpperCase();
 const imgs = {};
 const loadImg = src => imgs[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const fontsReady = Promise.all(['900 40px Montserrat', '800 40px Montserrat', '700 40px Montserrat', '600 40px Montserrat', '400 40px Anton',
-  '700 40px "Playfair Display"', 'italic 700 40px "Playfair Display"', '700 40px Fredoka', '600 40px Fredoka', '500 40px Fredoka']
+  '700 40px "Playfair Display"', 'italic 700 40px "Playfair Display"', '700 40px Fredoka', '600 40px Fredoka', '500 40px Fredoka', '700 40px Caveat']
   .map(f => document.fonts.load(f))).catch(() => {});
 
 // ---------- facts used by posters and texts ----------
@@ -665,6 +665,182 @@ const DRAW = [
   },
 ];
 
+// ---------- Weekly creative directions: 6 directions x 3 layouts ----------
+// Every Monday the direction changes (never the same as last week); its 3 layouts are that week's 3 concepts.
+// The agent photo is only scaled with drawImage (no filters, no flips, no retouching). Only real listing facts are printed.
+const DIRS = [
+  {k: 'editorial', name: 'Editorial', bg: '#f3efe7', ink: '#161616', sub: '#5f5a50', acc: '#9e2a2b', on: '#fff', hf: '"Playfair Display"', hw: 700},
+  {k: 'scrapbook', name: 'Scrapbook', bg: '#efe5d3', ink: '#2b2420', sub: '#6d5d4b', acc: '#c8553d', on: '#fff', hf: 'Caveat', hw: 700},
+  {k: 'minimal', name: 'Minimalis', bg: '#ffffff', ink: '#121212', sub: '#7a7a7a', acc: '#4f6f52', on: '#fff', hf: 'Montserrat', hw: 800},
+  {k: 'bold', name: 'Kempen Bold', bg: '#ffd23f', ink: '#111111', sub: '#3a3a3a', acc: '#111111', on: '#ffd23f', hf: 'Anton', hw: 400},
+  {k: 'premium', name: 'Premium', bg: '#0f1724', ink: '#f5efe3', sub: '#b9b2a3', acc: '#c9a45c', on: '#0f1724', hf: '"Playfair Display"', hw: 700},
+  {k: 'geo', name: 'Geometrik', bg: '#fbfaf7', ink: '#13293d', sub: '#4f6272', acc: '#e4572e', on: '#fff', hf: 'Montserrat', hw: 900, c2: '#17a398', c3: '#f3a712'},
+];
+const WEEKLY0 = STYLES.length;
+DIRS.forEach(d => ['A', 'B', 'C'].forEach(l => STYLES.push({k: `${d.k}_${l.toLowerCase()}`, name: `${d.name} ${l}`})));
+const weekDir = () => WEEK % DIRS.length;
+const weeklyStyle = (it, L) => WEEKLY0 + weekDir() * 3 + (L ?? (it.n % 3));
+const CTA_Q = 'NAK TAHU LOKASI & KELAYAKAN LOAN?';
+
+const spacing = (c, px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; };
+const hfont = (D, s) => `${D.hw} ${s}px ${D.hf}`;
+function wkHeadline(it, f) {
+  const loc = f.loc.split(/[,/·|]/)[0].trim();
+  const H = [`Milik Rumah Sendiri di ${loc}`, 'Rumah Baru Untuk Keluarga Anda', `${f.typ} di ${loc}`, `Rumah Baru di ${loc}`];
+  const t = H[(it.n + WEEK) % H.length];
+  return t;
+}
+function wkNear(it) {
+  const nb = near(it); if (!nb) return '';
+  const m = nb.filter(n => n[3]);
+  return m.length ? m.slice(0, 3).map(n => `${n[1]} ± ${n[3]} min`).join('   ·   ') : nb.slice(0, 2).map(n => n[2]).join('   ·   ');
+}
+function wkPhotoH(ph, w, min, max) {
+  const B = w / max, r0 = ph.width / ph.height, arE = r0 > B ? Math.max(B, r0 * 0.9) : B;
+  return Math.max(min, Math.min(max, Math.round(w / arE)));
+}
+function wkBg(c, D) {
+  c.fillStyle = D.bg; c.fillRect(0, 0, PW, PH);
+  if (D.k === 'scrapbook') { c.strokeStyle = 'rgba(43,36,32,.07)'; c.lineWidth = 1; for (let y = 44; y < PH; y += 44) { c.beginPath(); c.moveTo(0, y); c.lineTo(PW, y); c.stroke(); } }
+  if (D.k === 'premium') { c.strokeStyle = D.acc; c.lineWidth = 1.5; c.strokeRect(22, 22, PW - 44, PH - 44); }
+  if (D.k === 'geo') { c.fillStyle = D.c3; c.beginPath(); c.arc(PW + 30, -30, 230, 0, 7); c.fill();
+    c.fillStyle = D.c2; c.beginPath(); c.moveTo(0, 760); c.lineTo(120, 760); c.lineTo(0, 880); c.fill(); }
+  if (D.k === 'bold') { c.save(); c.beginPath(); c.rect(0, 0, PW, 16); c.clip(); c.fillStyle = '#111';
+    for (let x = -40; x < PW + 40; x += 44) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 6, 16); c.lineTo(x - 16, 16); c.fill(); } c.restore(); }
+}
+function wkKicker(c, D, it, x, y, onPhoto) {
+  const k = 'RUMAH BARU  ·  ' + AREA_CHIP[it.area].toUpperCase();
+  c.save(); spacing(c, 3);
+  if (onPhoto || D.k === 'bold') { c.font = '800 20px Montserrat'; const w = c.measureText(k).width + 40;
+    c.fillStyle = D.k === 'bold' ? '#111' : D.k === 'premium' ? D.bg : D.k === 'geo' ? D.ink : D.acc; c.fillRect(x, y - 30, w, 44);
+    text(c, k, x + 20, y, '800 20px Montserrat', D.k === 'bold' ? D.bg : D.k === 'premium' ? D.acc : '#fff'); }
+  else if (D.k === 'scrapbook') { c.translate(x, y); c.rotate(-2 * Math.PI / 180); c.font = '700 34px Caveat'; spacing(c, 0);
+    const w = c.measureText('Rumah baru · ' + AREA_CHIP[it.area]).width + 36; c.fillStyle = '#fffaf0'; c.fillRect(-10, -36, w, 50);
+    text(c, 'Rumah baru · ' + AREA_CHIP[it.area], 8, 0, '700 34px Caveat', D.ink); }
+  else if (D.k === 'editorial') { text(c, k, x, y, '700 19px Montserrat', D.ink); spacing(c, 0);
+    text(c, 'No. ' + String(it.n).padStart(3, '0'), PW - x, y, 'italic 700 24px "Playfair Display"', D.acc, 'right');
+    c.fillStyle = D.ink; c.fillRect(x, y + 16, PW - 2 * x, 2); c.fillRect(x, y + 22, PW - 2 * x, 1); }
+  else if (D.k === 'premium') { text(c, k, x, y, '700 19px Montserrat', D.acc); c.fillStyle = D.acc; c.fillRect(x, y + 16, 60, 2); }
+  else if (D.k === 'geo') { c.fillStyle = D.acc; c.fillRect(x, y - 20, 22, 22); text(c, k, x + 36, y, '800 19px Montserrat', D.ink); }
+  else text(c, k, x, y, '700 18px Montserrat', D.sub);
+  c.restore();
+}
+function wkPhoto(c, D, ph, x, y, w, h, tilt = 0) {
+  c.save();
+  if (D.k === 'scrapbook') {
+    const cx = x + w / 2, cy = y + h / 2; c.translate(cx, cy); c.rotate(tilt * Math.PI / 180); c.translate(-cx, -cy);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.16)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = '#fff'; c.fillRect(x - 16, y - 16, w + 32, h + 32); c.restore();
+    whole(c, ph, x, y, w, h, 0);
+    c.fillStyle = 'rgba(232,214,160,.85)';
+    for (const [tx, ta] of [[x + 70, -7], [x + w - 70, 6]]) { c.save(); c.translate(tx, y - 14); c.rotate(ta * Math.PI / 180); c.fillRect(-60, -17, 120, 34); c.restore(); }
+  } else if (D.k === 'premium') { c.strokeStyle = D.acc; c.lineWidth = 2; c.strokeRect(x + 14, y + 14, w, h); whole(c, ph, x, y, w, h, 0); }
+  else if (D.k === 'geo') { c.fillStyle = D.c2; c.fillRect(x + 18, y + 18, w, h); whole(c, ph, x, y, w, h, 0); }
+  else if (D.k === 'bold') { c.fillStyle = '#111'; c.fillRect(x - 8, y - 8, w + 16, h + 16); whole(c, ph, x, y, w, h, 0); }
+  else whole(c, ph, x, y, w, h, 0);
+  c.restore();
+}
+// price block; returns its height
+function wkPrice(c, D, it, f, x, y, w, big = 104) {
+  const lab = f.plabel.toUpperCase(), P = it.p ? f.price : 'TANYA ' + NAMEU, tc = it.p ? '*Harga tertakluk kepada terma & pakej semasa' : '';
+  c.save();
+  if (D.k === 'scrapbook') {
+    c.translate(x, y); c.rotate(-3 * Math.PI / 180); const s = fit(c, P, '900 # Montserrat', big, w - 60);
+    c.fillStyle = D.acc; c.fillRect(0, 0, w, s + 84); text(c, f.plabel, 28, 44, '700 34px Caveat', '#fff');
+    text(c, P, 28, 52 + s * 0.9, `900 ${s}px Montserrat`, '#fff'); c.restore(); if (tc) text(c, tc, x + 6, y + s + 116, '500 16px Montserrat', D.sub); return s + 130;
+  }
+  if (D.k === 'bold') {
+    const s = fit(c, P, '400 # Anton', big + 16, w - 48); c.fillStyle = '#111'; c.fillRect(x, y, w, s + 76);
+    c.save(); spacing(c, 3); text(c, lab, x + 24, y + 38, '800 20px Montserrat', D.bg); c.restore();
+    text(c, P, x + 24, y + 46 + s * 0.92, `400 ${s}px Anton`, D.bg); c.restore(); if (tc) text(c, tc, x, y + s + 104, '600 16px Montserrat', D.sub); return s + 116;
+  }
+  if (D.k === 'geo') {
+    const s = fit(c, P, '900 # Montserrat', big, w - 48); c.fillStyle = D.acc; c.fillRect(x, y, w, s + 76); c.fillStyle = D.c3; c.fillRect(x + w - 36, y, 36, 36);
+    c.save(); spacing(c, 3); text(c, lab, x + 24, y + 38, '800 20px Montserrat', '#fff'); c.restore();
+    text(c, P, x + 24, y + 46 + s * 0.9, `900 ${s}px Montserrat`, '#fff'); c.restore(); if (tc) text(c, tc, x, y + s + 104, '500 16px Montserrat', D.sub); return s + 116;
+  }
+  const serif = D.k === 'editorial' || D.k === 'premium', pf = serif ? '700 # "Playfair Display"' : '800 # Montserrat';
+  const s = fit(c, P, pf, big, w); c.save(); spacing(c, 3); text(c, lab, x, y + 22, '800 19px Montserrat', D.k === 'minimal' ? D.sub : D.acc); c.restore();
+  text(c, P, x, y + 30 + s * 0.88, pf.replace('#', s + 'px'), D.k === 'premium' ? D.acc : D.ink);
+  c.fillStyle = D.acc; c.fillRect(x, y + 46 + s * 0.88, D.k === 'minimal' ? 48 : 90, D.k === 'premium' ? 2 : 4);
+  c.restore(); if (tc) text(c, tc, x, y + s + 92, '500 16px Montserrat', D.sub); return s + 104;
+}
+function wkPoints(c, D, f, x, y, w, maxY, size = 27) {
+  for (const p of f.points.slice(0, 3)) { if (y > maxY) break;
+    c.fillStyle = D.acc;
+    if (D.k === 'editorial') c.fillRect(x, y - 10, 18, 3);
+    else if (D.k === 'premium') { c.save(); c.translate(x + 8, y - 9); c.rotate(Math.PI / 4); c.fillRect(-5, -5, 10, 10); c.restore(); }
+    else if (D.k === 'geo' || D.k === 'bold') c.fillRect(x, y - 18, 14, 14);
+    else if (D.k === 'scrapbook') { c.strokeStyle = D.acc; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - 10); c.lineTo(x + 6, y - 3); c.lineTo(x + 18, y - 18); c.stroke(); }
+    else { c.beginPath(); c.arc(x + 6, y - 9, 5, 0, 7); c.fill(); }
+    text(c, p, x + 32, y, `600 ${fit(c, p, '600 # Montserrat', size, w - 32)}px Montserrat`, D.ink); y += size + 17; }
+  return y;
+}
+function wkNearLine(c, D, it, x, y, w) {
+  const n = wkNear(it); if (!n) return;
+  c.save(); spacing(c, 2); text(c, 'BERDEKATAN', x, y, '800 16px Montserrat', D.k === 'bold' ? '#111' : D.acc); c.restore();
+  text(c, n, x, y + 28, `600 ${fit(c, n, '600 # Montserrat', 21, w)}px Montserrat`, D.sub);
+}
+function wkCta(c, D, y = 1188) {
+  const h = PH - y, A = `WHATSAPP ${NAMEU} SEKARANG!`;
+  const bg = {editorial: D.ink, scrapbook: D.acc, minimal: '#121212', bold: '#111', premium: D.acc, geo: D.ink}[D.k];
+  const fg = D.k === 'premium' ? D.bg : D.k === 'bold' ? D.bg : '#fff', f2 = D.k === 'bold' ? '400 # Anton' : '900 # Montserrat';
+  c.fillStyle = bg; c.fillRect(0, y, PW, h);
+  if (D.k === 'geo') { c.fillStyle = D.c2; c.fillRect(0, y, 18, h); c.fillStyle = D.c3; c.fillRect(PW - 18, y, 18, h); }
+  c.save(); spacing(c, 2); text(c, CTA_Q, PW / 2, y + 44, `700 ${fit(c, CTA_Q, '700 # Montserrat', 24, 900)}px Montserrat`, fg, 'center'); c.restore();
+  text(c, A, PW / 2, y + 98, f2.replace('#', fit(c, A, f2, D.k === 'bold' ? 54 : 46, 940) + 'px'), fg, 'center');
+  c.save(); spacing(c, 4); text(c, PHONE, PW / 2, y + 142, '800 30px Montserrat', fg, 'center'); c.restore();
+}
+function wkTitle(c, D, it, f, x, y, w) {
+  text(c, it.title, x, y, `800 ${fit(c, it.title, '800 # Montserrat', 34, w)}px Montserrat`, D.ink);
+  const s = `${f.typ}  ·  ${f.loc}`; text(c, s, x, y + 34, `600 ${fit(c, s, '600 # Montserrat', 21, w)}px Montserrat`, D.sub);
+  return y + 76;
+}
+function wkHead(c, D, it, f, x, y, w, size, lines, color) {
+  let t = wkHeadline(it, f); if (D.k === 'bold') t = t.toUpperCase();
+  const ff = `${D.hw} # ${D.hf}`, W = wrap(c, t, ff, size, w, lines), lh = W.s * (D.k === 'bold' ? 1.04 : D.k === 'scrapbook' ? 0.98 : 1.1);
+  W.lines.forEach((l, i) => text(c, l, x, y + W.s * 0.85 + i * lh, ff.replace('#', W.s + 'px'), color || D.ink));
+  return y + W.s * 0.85 + (W.lines.length - 1) * lh + 20;
+}
+const WK_LAYOUTS = [
+  // A: photo on top, headline + price + highlights, agent at right
+  (c, it, ph, me, D) => {
+    const f = facts(it); wkBg(c, D); wkKicker(c, D, it, 60, 84);
+    const ph_h = wkPhotoH(ph, 960, 380, 440), py = 128; wkPhoto(c, D, ph, 60, py, 960, ph_h, D.k === 'scrapbook' ? -1.5 : 0);
+    let y = py + ph_h + (D.k === 'scrapbook' ? 50 : 36);
+    y = wkHead(c, D, it, f, 60, y, 640, D.k === 'bold' ? 60 : D.k === 'scrapbook' ? 60 : 46, 2);
+    y += wkPrice(c, D, it, f, 60, y, 560, 92) + 22;
+    y = wkTitle(c, D, it, f, 60, y + 30, 640); wkPoints(c, D, f, 60, y + 4, 640, 1170, 25);
+    standing(c, me, 760, 1188, Math.min(560, 1188 - py - ph_h + 40)); wkCta(c, D);
+  },
+  // B: headline + price on top, full-width photo, agent in front at left, details at right
+  (c, it, ph, me, D) => {
+    const f = facts(it); wkBg(c, D); wkKicker(c, D, it, 60, 84);
+    wkHead(c, D, it, f, 60, 120, 560, D.k === 'bold' ? 74 : D.k === 'scrapbook' ? 76 : 58, 3);
+    wkPrice(c, D, it, f, 660, 112, 360, 88);
+    const ph_h = wkPhotoH(ph, 1080, 400, 470), py = 400;
+    if (D.k === 'scrapbook') wkPhoto(c, D, ph, 60, py + 10, 960, wkPhotoH(ph, 960, 380, 440), 1.5); else wkPhoto(c, D, ph, D.k === 'premium' || D.k === 'geo' ? 40 : 0, py, D.k === 'premium' || D.k === 'geo' ? 980 : PW, ph_h);
+    const by = py + ph_h + 34; standing(c, me, 40, 1188, Math.min(560, 1188 - py + 40));
+    let y = wkTitle(c, D, it, f, 330, by + 30, 700); y = wkPoints(c, D, f, 330, y + 2, 690, 1130, 25); wkNearLine(c, D, it, 330, Math.max(y + 4, 1132), 690);
+    wkCta(c, D);
+  },
+  // C: full-bleed photo, headline panel over it, wide price strip, agent at right
+  (c, it, ph, me, D) => {
+    const f = facts(it); wkBg(c, D);
+    const ph_h = wkPhotoH(ph, 1080, 460, 520);
+    if (D.k === 'scrapbook') wkPhoto(c, D, ph, 70, 70, 940, wkPhotoH(ph, 940, 380, 430), -2); else whole(c, ph, 0, 0, PW, ph_h, 0);
+    wkKicker(c, D, it, 40, 70, D.k !== 'scrapbook');
+    const hy = ph_h - 80, pw = 700; c.fillStyle = D.bg; c.fillRect(0, hy, pw + 40, 180);
+    if (D.k === 'geo') { c.fillStyle = D.acc; c.fillRect(0, hy, 14, 180); }
+    if (D.k === 'premium') { c.fillStyle = D.acc; c.fillRect(0, hy, pw + 40, 2); }
+    wkHead(c, D, it, f, 50, hy + 26, pw - 40, D.k === 'bold' ? 66 : D.k === 'scrapbook' ? 70 : 52, 2);
+    const sy = hy + 200, sh = wkPrice(c, D, it, f, 50, sy, 620, 96);
+    standing(c, me, 760, 1188, Math.min(600, 1188 - hy + 30));
+    let y = wkTitle(c, D, it, f, 50, sy + sh + 46, 660); wkPoints(c, D, f, 50, y, 660, 1170, 24);
+    wkCta(c, D);
+  },
+];
+DIRS.forEach(D => WK_LAYOUTS.forEach(L => DRAW.push((c, it, ph, me) => L(c, it, ph, me, D))));
+
 // Agent picture: their own cut-out photo if AGENT.photo is set, otherwise a name badge (same shape) so every design still works.
 let _badge;
 function agentImg() {
@@ -733,23 +909,26 @@ document.getElementById('copyList').onclick = e => copyText(listMsg().text, e.cu
 document.getElementById('clear').onclick = () => { pick = {}; try { localStorage.setItem(PK, '{}'); } catch {}
   list.querySelectorAll('input[data-pick]').forEach(i => i.checked = false); list.querySelectorAll('article.pick').forEach(a => a.classList.remove('pick')); refresh(); };
 // ---- poster style (this week's by default) ----
-const SK = 'fiona-blast-style2'; let S = -1; 
-const sOf = it => S < 0 ? styleOf(it) : S;
+// S: -1 = this week (3 concepts spread over listings), -2/-3/-4 = concept A/B/C of this week, CANVA = old Canva design
+const SK = 'fiona-blast-style3'; let S = -1; try { const v = localStorage.getItem(SK); if (v !== null && [-2, -3, -4, CANVA].includes(+v)) S = +v; } catch {}
+const sOf = it => S === -1 ? styleOf(it) : S < -1 ? weeklyStyle(it, -S - 2) : S;
 const fs = document.getElementById('fStyle');
 function styleChips() {
-  fs.innerHTML = '<span class="lbl">Gaya</span>' + [[-1, 'Canva ikut kawasan (setiap kawasan lain)'], ...STYLES.map((t, i) => [i, t.name])].map(([i, n]) => `<button type="button" data-s="${i}" aria-pressed="${i === S}">${esc(n)}</button>`).join('');
-  document.getElementById('wk').textContent = S < 0 ? 'Gaya: design Canva, setiap kawasan lain · bertukar sendiri setiap Isnin' : `Gaya: semua ${STYLES[S].name}`;
+  const dn = DIRS[weekDir()].name;
+  fs.innerHTML = '<span class="lbl">Gaya</span>' + [[-1, `Minggu ini: ${dn} (3 konsep)`], [-2, 'Konsep A'], [-3, 'Konsep B'], [-4, 'Konsep C'], [CANVA, 'Canva lama']]
+    .map(([i, n]) => `<button type="button" data-s="${i}" aria-pressed="${i === S}">${esc(n)}</button>`).join('');
+  document.getElementById('wk').textContent = `Design minggu ini: ${dn} · 3 konsep · bertukar sendiri setiap Isnin`;
   list.querySelectorAll('section[data-a] h2').forEach(h => { let g = h.querySelector('.gy'); if (!g) { g = document.createElement('span'); g.className = 'gy'; h.append(g); }
-    g.textContent = S < 0 ? 'Design: ' + styleName(h.parentNode.dataset.a, CANVA) : ''; });
+    g.textContent = S === CANVA ? 'Design: ' + styleName(h.parentNode.dataset.a, CANVA) : ''; });
 }
 fs.onclick = e => { const b = e.target.closest('button[data-s]'); if (!b) return; S = +b.dataset.s;
-  try { if (S < 0) localStorage.removeItem(SK); else localStorage.setItem(SK, S); } catch {} styleChips(); restyle(); };
+  try { if (S === -1) localStorage.removeItem(SK); else localStorage.setItem(SK, S); } catch {} styleChips(); restyle(); };
 // previews: one shared canvas, drawn lazily as cards scroll into view
 const pc = document.createElement('canvas'); let queue = Promise.resolve(); const done = new Map();
 function preview(img) {
   const it = byId[img.dataset.poster], key = S; if (done.get(img) === key) return; done.set(img, key);
   queue = queue.then(async () => { if (S !== key) { done.delete(img); return; }
-    try { await drawPoster(pc, it, key < 0 ? styleOf(it) : key, 0.4); const b = await new Promise(r => pc.toBlob(r, 'image/jpeg', 0.85));
+    try { await drawPoster(pc, it, sOf(it), 0.4); const b = await new Promise(r => pc.toBlob(r, 'image/jpeg', 0.85));
       if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b); } catch { done.delete(img); } });
 }
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && preview(e.target)), {rootMargin: '600px'});
